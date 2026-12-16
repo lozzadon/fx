@@ -398,8 +398,7 @@ pub fn apply(name: &str, args: Vec<Object>) -> Object {
             }
             
             let native_app = TopiaNativeApp::new(title, width, height)
-                .with_resizable(resizable)
-                .with_scale(scale);
+                .with_resizable(resizable);
             let mut is_verbose = false;
             for arg in std::env::args() {
                 if arg == "--verbose" {
@@ -418,7 +417,12 @@ pub fn apply(name: &str, args: Vec<Object>) -> Object {
                         if is_verbose {
                             println!("[Topia Verbose] UI Tree:\n{}", eval_result);
                         }
-                        object_to_node(&eval_result)
+                        let node = object_to_node(&eval_result);
+                        if (scale - 1.0).abs() > f32::EPSILON {
+                            TopiaNode::scale(scale, node)
+                        } else {
+                            node
+                        }
                     }
                     _ => TopiaNode::Empty,
                 }
